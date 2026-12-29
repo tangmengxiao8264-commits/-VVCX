@@ -1,0 +1,36 @@
+name: Build Pixel Hunter AI Pro APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PixelHunterAIPro_project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Unpack project
+        run: unzip -q PixelHunterAIPro_project.zip -d .
+
+      - name: Build APK
+        working-directory: PixelHunterAIPro
+        run: gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelHunterAIPro-debug-apk
+          path: PixelHunterAIPro/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
